@@ -288,14 +288,24 @@
 
   /* ---------- Cart ---------- */
   function loadCart() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(BAG_KEY) || '[]');
-      if (!Array.isArray(raw)) return [];
-      return raw.filter((item) => item && PRODUCTS.some((p) => p.id === item.id) && SIZES.includes(item.size))
-        .map((item) => ({ id: item.id, size: item.size, qty: Math.max(1, Math.min(10, Math.floor(Number(item.qty) || 1))) }));
-    } catch (error) { return []; }
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(BAG_KEY) || '[]');
+    if (!Array.isArray(raw) return [];
+    return raw.filter(item => item && PRODUCTS.some(p => p.id === item.id) && SIZES.includes(item.size))
+      .map(item => ({ id: item.id, size: item.size, qty: Math.max(1, Math.min(10, Math.floor(Number(item.qty) || 1))) }))</td>
+  } catch (error) { return []; }
+}
+
+function saveCart() {
+  if (typeof window === 'undefined') return;
+
+  try {
+    localStorage.setItem(BAG_KEY, JSON.stringify(state.cart));
+  } catch (error) {
+    console.error(error);
   }
-  function saveCart() { try { localStorage.setItem(BAG_KEY, JSON.stringify(state.cart)); } catch (error) { /* storage can be blocked */ } }
+}
   const getProduct = (id) => PRODUCTS.find((p) => p.id === id);
   const cartCount = () => state.cart.reduce((sum, item) => sum + item.qty, 0);
   const cartSubtotal = () => state.cart.reduce((sum, item) => sum + getProduct(item.id).price * item.qty, 0);
